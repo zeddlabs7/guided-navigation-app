@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "@expo/metro-runtime": "~6.1.2",
-    "@google-cloud/recaptcha-enterprise-react-native": "18.9.0-beta01",
     "@guidenav/core": "workspace:*",
     "@guidenav/types": "workspace:*",
     "@react-native-async-storage/async-storage": "^2.2.0",

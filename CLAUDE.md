@@ -42,8 +42,8 @@ firebase/
 
 - Config lives in `firebase/` (not repo root). Deploy commands `cd firebase` first.
 - Four hosting targets: recipient, courier, admin, landing
-- Firestore collections: `users`, `guidanceSets`, `guidanceSteps`, `shareLinks`, `feedbackEvents`, `analyticsEvents`, `whatsappOtpCodes`, `whatsappVerifySessions`, `whatsappVerifyTokens`
-- Auth providers: Phone (SMS OTP), custom tokens (WhatsApp flows)
+- Firestore collections: `users`, `guidanceSets`, `guidanceSteps`, `shareLinks`, `feedbackEvents`, `analyticsEvents`, `whatsappOtpCodes`
+- Auth providers: WhatsApp OTP (mobile), Phone SMS OTP (web), custom tokens for Firebase Auth sessions
 
 ## Package Boundaries
 
@@ -58,7 +58,7 @@ firebase/
 - **Platform:** iOS first (development build, not Expo Go). Android later.
 - **Scope:** Recipient flow only (create/manage/publish/share guidance)
 - **Firebase:** `@react-native-firebase/*` native modules (not Firebase JS SDK)
-- **Auth:** Native SMS OTP via `@react-native-firebase/auth` (no reCAPTCHA, no WebView)
+- **Auth:** WhatsApp OTP via Cloud Functions → Firebase custom token → `@react-native-firebase/auth` (no SMS, no reCAPTCHA, no WebView)
 - **Config:** `GoogleService-Info.plist` for iOS (from Firebase Console)
 - **Language:** English only at launch
 - **Courier links** open in the device browser, not in the native app
