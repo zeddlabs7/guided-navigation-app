@@ -51,16 +51,3 @@ export async function signOut(): Promise<void> {
 export function getCurrentUser(): FirebaseUser | null {
   return auth().currentUser;
 }
-
-const DEV_BYPASS_UID = 'YCAilJHBfpeqoSrInaYJeqQVmwp1';
-
-/**
- * Dev-only: calls the devSignIn Cloud Function to get a custom token
- * and signs in as the designated test user.
- */
-export async function devSignIn(): Promise<void> {
-  const fn = httpsCallable<{ uid: string }, { customToken: string }>(functionsInstance(), 'devSignIn');
-  const result = await fn({ uid: DEV_BYPASS_UID });
-  const { customToken } = result.data;
-  await auth().signInWithCustomToken(customToken);
-}

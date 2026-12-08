@@ -28,6 +28,7 @@ import { HomeButton } from '@/components/ui/HomeButton';
 import type { GuidanceSet } from '@guidenav/types';
 import { Colors, FontSize, Spacing, BorderRadius } from '@/constants/theme';
 import { openWhatsAppShare, openWhatsAppShareToNumber } from '@/lib/share-whatsapp';
+import { applyPhoneInputChange, normalizePhoneNumber } from '@/utils/phone';
 import { getGuidanceSet, updateGuidanceSet } from '@/services/guidance';
 import { getUser } from '@/services/users';
 import { useAuth } from '@/contexts/AuthContext';
@@ -227,12 +228,14 @@ export default function ShareScreen() {
 
   const handleWhatsAppShareToNumber = useCallback(async () => {
     if (!courierAppUrl) return;
-    const digits = whatsAppNumber.replace(/[^\d]/g, '');
-    if (digits.length < 8) {
+    // Accept any pasted format (05…, +9665…, 009665…) and send E.164.
+    const normalized = normalizePhoneNumber(whatsAppNumber);
+    if (normalized.replace(/\D/g, '').length < 8) {
       Alert.alert(t('share.whatsAppInvalidNumber'), t('share.whatsAppInvalidMessage'));
       return;
     }
-    await openWhatsAppShareToNumber(whatsAppNumber, t('share.shareMessage', { url: courierAppUrl }));
+    setWhatsAppNumber(normalized);
+    await openWhatsAppShareToNumber(normalized, t('share.shareMessage', { url: courierAppUrl }));
     setShowWhatsAppNumberModal(false);
   }, [courierAppUrl, whatsAppNumber, t]);
 
@@ -486,7 +489,7 @@ export default function ShareScreen() {
             <TextInput
               style={styles.waNumInput}
               value={whatsAppNumber}
-              onChangeText={setWhatsAppNumber}
+              onChangeText={(text) => setWhatsAppNumber((prev) => applyPhoneInputChange(prev, text))}
               placeholder="+966XXXXXXXXX"
               placeholderTextColor={Colors.textMuted}
               keyboardType="phone-pad"

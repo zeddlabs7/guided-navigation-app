@@ -16,7 +16,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Colors, FontSize, Spacing, BorderRadius } from '@/constants/theme';
-import { sendWhatsAppOTP, verifyWhatsAppOTP, devSignIn } from '@/services/auth';
+import { sendWhatsAppOTP, verifyWhatsAppOTP } from '@/services/auth';
+import { applyPhoneInputChange, normalizePhoneNumber } from '@/utils/phone';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -103,16 +104,19 @@ export default function LoginScreen() {
   }
 
   async function handleSendCode() {
-    if (!phoneNumber.trim() || phoneNumber.length < 8) {
+    // Accept any pasted format (05…, +9665…, 009665…) and send E.164.
+    const normalized = normalizePhoneNumber(phoneNumber);
+    if (normalized.length < 8) {
       setError(t('auth.errorInvalidPhone'));
       return;
     }
 
+    setPhoneNumber(normalized);
     setError(null);
     setLoading(true);
 
     try {
-      await sendWhatsAppOTP(phoneNumber);
+      await sendWhatsAppOTP(normalized);
       setStep('code');
       startResendCooldown();
     } catch (e: any) {
@@ -167,17 +171,6 @@ export default function LoginScreen() {
       setError(mapCloudFunctionError(e));
     } finally {
       setLoading(false);
-    }
-  }
-
-  async function handleDevSignIn() {
-    setError(null);
-    setLoading(true);
-    try {
-      await devSignIn();
-    } catch (e: any) {
-      setLoading(false);
-      setError(e?.message || t('auth.errorDevSignIn'));
     }
   }
 
@@ -262,7 +255,7 @@ export default function LoginScreen() {
                 style={styles.input}
                 value={phoneNumber}
                 onChangeText={(text) => {
-                  setPhoneNumber(text);
+                  setPhoneNumber((prev) => applyPhoneInputChange(prev, text));
                   setError(null);
                 }}
                 placeholder={t('auth.phonePlaceholder')}
@@ -347,24 +340,6 @@ export default function LoginScreen() {
               </Pressable>
             </View>
           )}
-          <View style={styles.devSection}>
-            <View style={styles.devDivider}>
-              <View style={styles.devDividerLine} />
-              <Text style={styles.devDividerText}>{t('auth.devOnly')}</Text>
-              <View style={styles.devDividerLine} />
-            </View>
-            <Pressable
-              style={[styles.devButton, loading && styles.buttonDisabled]}
-              onPress={handleDevSignIn}
-              disabled={loading}
-            >
-              {loading ? (
-                <ActivityIndicator color={Colors.text} />
-              ) : (
-                <Text style={styles.devButtonText}>{t('auth.devSignIn')}</Text>
-              )}
-            </Pressable>
-          </View>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -555,38 +530,5 @@ const styles = StyleSheet.create({
   },
   resendDisabled: {
     color: Colors.textMuted,
-  },
-  devSection: {
-    marginTop: Spacing.xxl,
-    gap: Spacing.md,
-  },
-  devDivider: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-  },
-  devDividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: Colors.border,
-  },
-  devDividerText: {
-    fontSize: FontSize.xs,
-    color: Colors.textMuted,
-    fontWeight: '600',
-    letterSpacing: 1,
-  },
-  devButton: {
-    borderWidth: 1.5,
-    borderColor: '#F59E0B',
-    backgroundColor: '#FFFBEB',
-    paddingVertical: 14,
-    borderRadius: BorderRadius.full,
-    alignItems: 'center',
-  },
-  devButtonText: {
-    color: '#B45309',
-    fontSize: FontSize.base,
-    fontWeight: '600',
   },
 });
