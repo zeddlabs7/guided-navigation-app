@@ -181,7 +181,10 @@ export function MetadataStep({
         if (locPinErr) {
           scrollRef.current?.scrollTo({ y: locationPinLayoutY.current, animated: true });
         } else if (locPhotoErr) {
-          scrollRef.current?.scrollTo({ y: locationPhotoLayoutY.current, animated: true });
+          // The photo block is nested inside the location card, so its layout y is
+          // relative to that card. Add the card's y to get the scroll-content offset.
+          const photoY = locationPinLayoutY.current + locationPhotoLayoutY.current;
+          scrollRef.current?.scrollTo({ y: Math.max(photoY - Spacing.md, 0), animated: true });
         }
         return;
       }
